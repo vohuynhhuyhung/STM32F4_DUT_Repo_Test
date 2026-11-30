@@ -1,4 +1,4 @@
-*** Settings ***
+*** Settings  ***
 # The Pico emulates a small I2C sensor (GP0=SDA, GP1=SCL) with 16 registers behind an 8-bit pointer.
 # The DUT talks to it like to a real device with its generic commands:
 #     i2c_wr <addr> <reg> <b1> [..b5]     i2c_rd <addr> <reg> <len>
