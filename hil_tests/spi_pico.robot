@@ -1,4 +1,4 @@
-*** Settings ***
+*** Settings  ***
 # Documentation     DUT SPI3 master -> Pico (protocol analyzer + slave), no other slave on the bus.
 # ...               The Pico captures every CS frame (MOSI and MISO) and answers on MISO with 0x00
 # ...               (W25Q status 0x00 = "not busy", so the DUT flash driver never hangs).
