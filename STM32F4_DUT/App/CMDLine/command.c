@@ -20,6 +20,7 @@
 #include "i2c_driver/i2c_eeprom.h"
 #include "i2c_driver/i2c_rtc.h"
 #include "adc_fft.h"
+#include "thermal/thermal_ctrl.h"
 
 extern I2C_HandleTypeDef hi2c3;
 static I2C_EEPROM_t EEPROM1;
@@ -118,6 +119,11 @@ tCmdLineEntry g_psCmdTable[] =
 	{ "set_led", Cmd_Set_Led, "set_led <led_idx> <0|1>" },
 
 	{ "read_sine_freq", Cmd_Read_Sine_Frequency, "read_sine_freq" },
+
+	{ "temp_start",  Cmd_Temp_Start,  "Heater PI control on (ADC PA3 -> PWM PC6) | format: temp_start <setpoint_C>" },
+	{ "temp_stop",   Cmd_Temp_Stop,   "Heater PI control off, duty 0 | format: temp_stop" },
+	{ "temp_status", Cmd_Temp_Status, "temp, setpoint, duty, sensor mV, state, gains | format: temp_status" },
+	{ "temp_pi",     Cmd_Temp_PI,     "Set PI gains | format: temp_pi <kp duty/C> <ki duty/(C*s)>" },
 
 	{ 0, 0, 0 }
 };
