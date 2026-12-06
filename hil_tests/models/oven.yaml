@@ -1,0 +1,28 @@
+# Oven simulated by the HIL for the DUT temperature controller (App/thermal).
+# Started by thermal_plant.robot:  Start Plant    ${CURDIR}/models/oven.yaml    t0=25
+# Block format: STM32_Hardware_in_the_Loop/HIL_robot/libraries/plant_model.py
+name: oven
+description: electric oven, first order + heater dead time
+output_name: temperature
+unit: degC
+
+params:                   # used below as $name, overridable from Robot (tau=12)
+  ambient: 25             # degC with the heater off
+  heater_gain: 150        # degC added at 100 % duty
+  tau: 10                 # s, time constant
+  dead_time: 0.5          # s, heater -> sensor delay
+  t0: 25                  # degC at start
+
+input:
+  type: pwm_duty          # DUT heater PWM (PC6), measured by the HIL
+
+blocks:
+  - dead_time:   {delay: $dead_time}
+  - gain:        {k: $heater_gain}
+  - offset:      {value: $ambient}
+  - first_order: {tau: $tau, initial: $t0}
+
+output:
+  type: dac_mv            # HIL DAC2 -> DUT ADC (PA3)
+  scale: {offset_mv: 500, mv_per_unit: 25}   # must match the sensor scale in thermal_ctrl.c
+  noise: 0.0

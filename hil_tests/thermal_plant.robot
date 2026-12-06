@@ -5,7 +5,7 @@
 #   HIL PA5 (DAC2, sensor voltage)       ---> DUT PA3 (ADC1_IN3)
 #   GND ---------------------------------- GND
 #
-# The oven model runs on the PC (plant_lib, thermal_oven: first order, tau 10 s, gain 150 degC
+# The oven model runs on the PC (plant_lib, models/oven.yaml: first order, tau 10 s, gain 150 degC
 # at 100 % duty, dead time 0.5 s). Every 50 ms one 'plant_io' exchange with the HIL writes the
 # sensor voltage (500 mV + 25 mV/degC) and measures the heater duty.
 # Every test leaves a CSV, an SVG plot and a line in plant/metrics.jsonl in the Robot output folder.
@@ -25,6 +25,7 @@ ${SENSOR_MV_TOL}      25        # HIL DAC + DUT ADC error, about 1 degC
 ${SETPOINT}           60
 ${KP}                 0.03
 ${KI}                 0.003
+${OVEN_MODEL}         ${CURDIR}/models/oven.yaml
 
 *** Test Cases ***
 Sensor Chain Is Calibrated
@@ -65,7 +66,7 @@ Open Loop Response Matches Model
     DUT Set PWM freq    1000
     DUT Start PWM    1
     DUT Set duty cycle    1    30
-    Start Plant    thermal_oven    t0=25
+    Start Plant    ${OVEN_MODEL}    t0=25
     Sleep    8s
     Plant Duty Should Be    30    tolerance=0.3
     Plant Should Follow Open Loop Response    tolerance=0.5
@@ -80,7 +81,7 @@ Closed Loop Step Response Meets Spec
     [Documentation]    25 -> ${SETPOINT} degC step. Spec: overshoot < 5 %, settling (+-1.5 degC) < 30 s,
     ...                steady-state error < 1 degC. The DUT status must agree with the plant.
     DUT Set Temperature PI    ${KP}    ${KI}
-    Start Plant    thermal_oven    t0=25
+    Start Plant    ${OVEN_MODEL}    t0=25
     Mark Plant Step    ${SETPOINT}
     DUT Start Temperature Control    ${SETPOINT}
     Plant Temperature Should Settle    ${SETPOINT}    tolerance=1.5    timeout=45s    hold=4s
@@ -98,7 +99,7 @@ Sensor Open Circuit Turns Heater Off
     [Documentation]    At setpoint, the sensor wire opens (0 mV). The DUT must cut the heater within
     ...                2 s and latch FAULT: the heater stays off when the sensor comes back.
     DUT Set Temperature PI    ${KP}    ${KI}
-    Start Plant    thermal_oven    t0=25
+    Start Plant    ${OVEN_MODEL}    t0=25
     DUT Start Temperature Control    ${SETPOINT}
     Plant Temperature Should Settle    ${SETPOINT}    tolerance=1.5    timeout=45s    hold=2s
     Set Plant Fault    sensor_open
@@ -113,7 +114,7 @@ Aggressive Gains Are Detected As Overshoot
     [Documentation]    Negative test: with 5x the gains the overshoot check must fail. This proves
     ...                the closed-loop test can tell a bad controller from a good one.
     DUT Set Temperature PI    0.16    0.016
-    Start Plant    thermal_oven    t0=25
+    Start Plant    ${OVEN_MODEL}    t0=25
     Mark Plant Step    ${SETPOINT}
     DUT Start Temperature Control    ${SETPOINT}
     Sleep    12s

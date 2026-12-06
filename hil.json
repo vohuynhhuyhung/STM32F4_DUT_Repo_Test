@@ -1,5 +1,8 @@
 {
   "tests_dir": "hil_tests",
+  "suites": [
+    "thermal_plant"
+  ],
   "project": "STM32F4_DUT",
   "config": "Debug"
 }
